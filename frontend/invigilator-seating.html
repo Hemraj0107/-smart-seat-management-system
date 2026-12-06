@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Seating Arrangement - Smart Seating</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #173f7a;
+        }
+
+        .topbar {
+            background: #1f4b87;
+            color: white;
+            padding: 22px 38px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .topbar button {
+            background: white;
+            color: #173f7a;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .exam-info {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #555;
+        }
+
+        .blackboard {
+            background: #34445c;
+            color: white;
+            max-width: 780px;
+            margin: 0 auto 28px;
+            padding: 14px;
+            text-align: center;
+            border-radius: 9px;
+            font-weight: bold;
+        }
+
+        .seating-grid {
+            display: grid;
+            gap: 12px;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .seat {
+            min-height: 85px;
+            border: 2px solid #d7e0ec;
+            border-radius: 10px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 8px;
+        }
+
+        .seat-number {
+            font-size: 13px;
+            color: #66809f;
+            margin-bottom: 5px;
+        }
+
+        .student-name {
+            font-size: 17px;
+            font-weight: bold;
+            color: #173f7a;
+        }
+
+        .usn {
+            font-size: 12px;
+            color: #555;
+            margin-top: 4px;
+        }
+
+        .empty-seat {
+            font-size: 16px;
+            font-weight: bold;
+            color: #9aa9bd;
+        }
+
+        .message {
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        @media (max-width: 700px) {
+            .topbar {
+                padding: 18px;
+            }
+
+            .topbar h1 {
+                font-size: 21px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .seating-grid {
+                overflow-x: auto;
+            }
+
+            .seat {
+                min-width: 120px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        <h1>Smart Seating</h1>
+
+        <button onclick="goBack()">
+            Back to Dashboard
+        </button>
+    </div>
+
+    <div class="container">
+
+        <div class="card">
+
+            <h2>My Seating Arrangement</h2>
+
+            <div id="examInfo" class="exam-info">
+                Loading seating arrangement...
+            </div>
+
+            <div class="blackboard">
+                FRONT / BLACKBOARD
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <div id="seatingGrid" class="seating-grid"></div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const params = new URLSearchParams(window.location.search);
+
+        const examId = params.get("exam_id");
+        const roomId = params.get("room_id");
+
+        const examInfo = document.getElementById("examInfo");
+        const seatingGrid = document.getElementById("seatingGrid");
+        const message = document.getElementById("message");
+
+
+        function goBack() {
+            window.location.href = "invigilator-dashboard.html";
+        }
+
+
+        function formatDate(dateString) {
+
+            if (!dateString) {
+                return "";
+            }
+
+            const parts =
+                String(dateString)
+                    .split("T")[0]
+                    .split("-");
+
+            if (parts.length === 3) {
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+
+            return dateString;
+        }
+
+
+        async function loadSeating() {
+
+            try {
+
+                if (!examId || !roomId) {
+
+                    message.style.color = "red";
+
+                    message.textContent =
+                        "Exam or room information is missing.";
+
+                    return;
+                }
+
+
+                const response =
+                    await fetch(
+                        "/api/allocate"
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Failed to load seating"
+                    );
+                }
+
+
+                const allocations =
+                    await response.json();
+
+
+                const mySeats =
+                    allocations.filter(
+                        seat =>
+                            String(seat.exam_id) === String(examId) &&
+                            String(seat.room_id) === String(roomId)
+                    );
+
+
+                if (mySeats.length === 0) {
+
+                    message.style.color = "red";
+
+                    message.textContent =
+                        "No seating arrangement has been generated for this exam and room.";
+
+                    return;
+                }
+
+
+                const firstSeat = mySeats[0];
+
+
+                examInfo.innerHTML = `
+                    <strong>
+                        ${firstSeat.subject_code}
+                        - ${firstSeat.subject_name}
+                    </strong>
+                    <br>
+                    Room: <strong>${firstSeat.room_number}</strong>
+                `;
+
+
+                const maxRow =
+                    Math.max(
+                        ...mySeats.map(
+                            seat => Number(seat.row_number)
+                        )
+                    );
+
+
+                const maxColumn =
+                    Math.max(
+                        ...mySeats.map(
+                            seat => Number(seat.column_number)
+                        )
+                    );
+
+
+                seatingGrid.style.gridTemplateColumns =
+                    `repeat(${maxColumn}, 1fr)`;
+
+
+                const seatMap = {};
+
+
+                mySeats.forEach(seat => {
+
+                    const key =
+                        `${seat.row_number}-${seat.column_number}`;
+
+                    seatMap[key] = seat;
+
+                });
+
+
+                for (
+                    let row = 1;
+                    row <= maxRow;
+                    row++
+                ) {
+
+                    for (
+                        let column = 1;
+                        column <= maxColumn;
+                        column++
+                    ) {
+
+                        const seat =
+                            document.createElement("div");
+
+                        seat.className = "seat";
+
+
+                        const key =
+                            `${row}-${column}`;
+
+
+                        const student =
+                            seatMap[key];
+
+
+                        if (student) {
+
+                            seat.innerHTML = `
+                                <div class="seat-number">
+                                    Seat ${row}-${column}
+                                </div>
+
+                                <div class="student-name">
+                                    ${student.name}
+                                </div>
+
+                                <div class="usn">
+                                    ${student.usn}
+                                </div>
+                            `;
+
+                        } else {
+
+                            seat.innerHTML = `
+                                <div class="seat-number">
+                                    Seat ${row}-${column}
+                                </div>
+
+                                <div class="empty-seat">
+                                    EMPTY
+                                </div>
+                            `;
+
+                        }
+
+
+                        seatingGrid.appendChild(seat);
+
+                    }
+
+                }
+
+
+                message.style.color = "green";
+
+                message.textContent =
+                    `${mySeats.length} student(s) allocated`;
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                message.style.color = "red";
+
+                message.textContent =
+                    "Unable to load seating arrangement.";
+
+            }
+
+        }
+
+
+        loadSeating();
+
+    </script>
+
+</body>
+
+</html>

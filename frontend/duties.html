@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Assign Exam Duty - Smart Seating</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header class="top-bar">
+
+        <h2>Smart Seating</h2>
+
+        <button onclick="window.location.href='dashboard.html'">
+            Dashboard
+        </button>
+
+    </header>
+
+
+    <main class="container">
+
+        <h1>Assign Exam Duty</h1>
+
+
+        <div class="card">
+
+            <h2>Assign New Duty</h2>
+
+
+            <form id="dutyForm">
+
+                <label>Invigilator</label>
+
+                <select id="invigilator" required>
+                    <option value="">Select Invigilator</option>
+                </select>
+
+
+                <label>Exam</label>
+
+                <select id="exam" required>
+                    <option value="">Select Exam</option>
+                </select>
+
+
+                <label>Room</label>
+
+                <select id="room" required>
+                    <option value="">Select Room</option>
+                </select>
+
+
+                <button type="submit">
+                    Assign Duty
+                </button>
+
+            </form>
+
+
+            <p id="message"></p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>Assigned Duties</h2>
+
+            <button onclick="loadDuties()">
+                Refresh
+            </button>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Invigilator</th>
+                            <th>Employee ID</th>
+                            <th>Subject</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Room</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="dutiesTable">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+<script>
+    function formatDate(dateValue) {
+
+    if (!dateValue) {
+        return "";
+    }
+
+    const date = String(dateValue).split("T")[0];
+
+    const parts = date.split("-");
+
+    if (parts.length !== 3) {
+        return date;
+    }
+
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+const invigilatorSelect =
+    document.getElementById("invigilator");
+
+const examSelect =
+    document.getElementById("exam");
+
+const roomSelect =
+    document.getElementById("room");
+
+const dutyForm =
+    document.getElementById("dutyForm");
+
+const message =
+    document.getElementById("message");
+
+const dutiesTable =
+    document.getElementById("dutiesTable");
+
+
+// Load invigilators
+
+async function loadInvigilators() {
+
+    const response =
+        await fetch("/api/invigilators");
+
+    const data =
+        await response.json();
+
+
+    data.forEach(invigilator => {
+
+        const option =
+            document.createElement("option");
+
+        option.value =
+            invigilator.id;
+
+        option.textContent =
+            invigilator.name +
+            " (" +
+            invigilator.employee_id +
+            ")";
+
+        invigilatorSelect.appendChild(option);
+
+    });
+
+}
+
+
+// Load exams
+
+async function loadExams() {
+
+    const response =
+        await fetch("/api/exams");
+
+    const data =
+        await response.json();
+
+
+    data.forEach(exam => {
+
+        const option =
+            document.createElement("option");
+
+        option.value =
+            exam.id;
+
+        option.textContent =
+            exam.subject_code +
+            " - " +
+            exam.subject_name +
+            " (" +
+            exam.exam_date +
+            ")";
+
+        examSelect.appendChild(option);
+
+    });
+
+}
+
+
+// Load rooms
+
+async function loadRooms() {
+
+    const response =
+        await fetch("/api/rooms");
+
+    const data =
+        await response.json();
+
+
+    data.forEach(room => {
+
+        const option =
+            document.createElement("option");
+
+        option.value =
+            room.id;
+
+        option.textContent =
+            room.room_number +
+            " (Capacity: " +
+            room.capacity +
+            ")";
+
+        roomSelect.appendChild(option);
+
+    });
+
+}
+
+
+// Assign duty
+
+dutyForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+
+    const invigilator_id =
+        invigilatorSelect.value;
+
+    const exam_id =
+        examSelect.value;
+
+    const room_id =
+        roomSelect.value;
+
+
+    const response =
+        await fetch("/api/duties", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                invigilator_id,
+                exam_id,
+                room_id
+            })
+
+        });
+
+
+    const data =
+        await response.json();
+
+
+    if (response.ok) {
+
+        message.style.color = "green";
+
+        message.textContent =
+            "Exam duty assigned successfully!";
+
+        dutyForm.reset();
+
+        loadDuties();
+
+    } else {
+
+        message.style.color = "red";
+
+        message.textContent =
+            data.error || "error: This exam duty is already assigned to this invigilator";
+
+    }
+
+});
+
+
+// Load assigned duties
+
+async function loadDuties() {
+
+    const response =
+        await fetch("/api/duties");
+
+    const data =
+        await response.json();
+
+
+    dutiesTable.innerHTML = "";
+
+
+    data.forEach(duty => {
+
+        const row =
+            document.createElement("tr");
+
+
+        row.innerHTML = `
+
+            <td>${duty.id}</td>
+
+            <td>${duty.invigilator_name}</td>
+
+            <td>${duty.employee_id}</td>
+
+            <td>
+                ${duty.subject_code}
+                - ${duty.subject_name}
+            </td>
+
+           <td>${formatDate(duty.exam_date)}</td>
+
+            <td>${duty.exam_time}</td>
+
+           <td>
+    <button
+        onclick="deleteDuty(${duty.id})"
+        class="delete-btn">
+        Delete
+    </button>
+</td>
+        `;
+
+
+        dutiesTable.appendChild(row);
+
+    });
+
+}
+
+
+// Load everything when page opens
+
+async function deleteDuty(dutyId) {
+
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this exam duty?"
+    );
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/api/duties/${dutyId}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            alert(
+                data.error || "Failed to delete duty"
+            );
+
+            return;
+        }
+
+        res.json({
+    message: "Exam duty and seating data deleted successfully"
+});
+
+        loadDuties();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Unable to connect to the server"
+        );
+    }
+}
+loadInvigilators();
+
+loadExams();
+
+loadRooms();
+
+loadDuties();
+
+</script>
+
+</body>
+
+</html>

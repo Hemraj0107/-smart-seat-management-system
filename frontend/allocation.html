@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Seating - Smart Seating</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+        .topbar {
+            background: #173f7a;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .topbar h1 { margin: 0; font-size: 24px; }
+        .topbar button {
+            border: 0;
+            background: white;
+            color: #173f7a;
+            padding: 9px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px 40px;
+        }
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 18px rgba(0,0,0,.08);
+        }
+        h2 { margin-top: 0; color: #173f7a; }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+        select, button.generate {
+            width: 100%;
+            padding: 11px;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            font-size: 15px;
+        }
+        button.generate {
+            background: #173f7a;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button.generate:hover { background: #0f2f5c; }
+        #message { margin-top: 15px; font-weight: bold; }
+        .room-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #173f7a;
+        }
+        .board {
+            width: 80%;
+            max-width: 700px;
+            margin: 0 auto 25px;
+            background: #334155;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .seating-grid {
+            display: grid;
+            gap: 10px;
+            overflow-x: auto;
+        }
+        .seat {
+            min-height: 78px;
+            border: 2px solid #dbe3ef;
+            border-radius: 10px;
+            padding: 10px 6px;
+            background: #f8fafc;
+            text-align: center;
+        }
+        .seat-number { font-size: 12px; color: #64748b; }
+        .seat-name { font-weight: bold; margin-top: 7px; }
+        .seat-usn { font-size: 12px; margin-top: 4px; color: #475569; }
+        .empty-seat { color: #94a3b8; font-weight: bold; margin-top: 12px; }
+        .summary {
+            text-align: center;
+            margin-bottom: 18px;
+            color: #475569;
+        }
+        .action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.download-btn,
+.print-btn {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 7px;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.download-btn {
+    background: #173f7a;
+}
+
+.download-btn:hover {
+    background: #0f2f5c;
+}
+
+.print-btn {
+    background: #475569;
+}
+
+.print-btn:hover {
+    background: #334155;
+}
+        @media (max-width: 750px) {
+            .form-row { grid-template-columns: 1fr; }
+            .board { width: 100%; }
+            .container { padding: 0 10px 30px; }
+            .card { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <h1>Smart Seating</h1>
+    <button onclick="window.location.href='dashboard.html'">Dashboard</button>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h2>Generate Seating Arrangement</h2>
+
+        <div class="form-row">
+            <div>
+                <label for="exam">Select Exam</label>
+                <select id="exam">
+                    <option value="">Select Exam</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="room">Select Room</label>
+                <select id="room">
+                    <option value="">Select Room</option>
+                </select>
+            </div>
+
+            <button class="generate" onclick="generateSeating()">
+                Generate Seating
+            </button>
+        </div>
+
+        <div id="message"></div>
+    </div>
+
+    <div class="card" id="seatingCard" style="display:none;">
+
+    <div id="roomTitle" class="room-title"></div>
+
+    <div id="summary" class="summary"></div>
+
+    <div class="board">
+        FRONT / BLACKBOARD
+    </div>
+
+    <div id="seatingGrid" class="seating-grid"></div>
+
+    <div class="action-buttons">
+
+        <button
+            class="download-btn"
+            onclick="downloadSeating()">
+            📥 Download Seating
+        </button>
+
+        <button
+            class="print-btn"
+            onclick="printSeating()">
+            🖨️ Print Seating
+        </button>
+
+    </div>
+
+</div>
+</div>
+
+<script>
+const examSelect = document.getElementById("exam");
+const roomSelect = document.getElementById("room");
+const message = document.getElementById("message");
+const seatingCard = document.getElementById("seatingCard");
+const seatingGrid = document.getElementById("seatingGrid");
+const roomTitle = document.getElementById("roomTitle");
+const summary = document.getElementById("summary");
+
+let rooms = [];
+
+async function loadExams() {
+    try {
+        const response = await fetch("/api/exams");
+        const exams = await response.json();
+
+        examSelect.innerHTML = '<option value="">Select Exam</option>';
+
+        exams.forEach(exam => {
+            const option = document.createElement("option");
+            option.value = exam.id;
+            option.textContent = `${exam.subject_code} - ${exam.subject_name} (${String(exam.exam_date).split("T")[0]})`;
+            examSelect.appendChild(option);
+        });
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent = "Cannot load exams.";
+        console.error(error);
+    }
+}
+
+async function loadRooms() {
+    try {
+        const response = await fetch("/api/rooms");
+        rooms = await response.json();
+
+        roomSelect.innerHTML = '<option value="">Select Room</option>';
+
+        rooms.forEach(room => {
+            const option = document.createElement("option");
+            option.value = room.id;
+            option.textContent = `${room.room_number} (Capacity: ${room.capacity})`;
+            roomSelect.appendChild(option);
+        });
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent = "Cannot load rooms.";
+        console.error(error);
+    }
+}
+
+async function generateSeating() {
+    const exam_id = examSelect.value;
+    const room_id = roomSelect.value;
+
+    if (!exam_id || !room_id) {
+        message.style.color = "red";
+        message.textContent = "Please select both exam and room.";
+        return;
+    }
+
+    message.style.color = "#173f7a";
+    message.textContent = "Generating seating arrangement...";
+    seatingCard.style.display = "none";
+
+    try {
+        const response = await fetch("/api/allocate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ exam_id, room_id })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.style.color = "red";
+            message.textContent = data.error || "Failed to generate seating.";
+            return;
+        }
+
+        message.style.color = "green";
+        message.textContent = "Seating arrangement generated successfully!";
+
+        await loadSeating(exam_id, room_id);
+    } catch (error) {
+        console.error(error);
+        message.style.color = "red";
+        message.textContent = "Cannot connect to server.";
+    }
+}
+
+async function loadSeating(examId, roomId) {
+    try {
+        const response = await fetch("/api/allocate");
+        const allAllocations = await response.json();
+
+        const allocations = allAllocations.filter(item =>
+            String(item.exam_id) === String(examId) &&
+            String(item.room_id) === String(roomId)
+        );
+
+        const room = rooms.find(r => String(r.id) === String(roomId));
+
+        if (!room) return;
+
+        roomTitle.textContent = `Room ${room.room_number}`;
+        summary.textContent = `${allocations.length} student(s) allocated | Capacity: ${room.capacity}`;
+
+        seatingGrid.innerHTML = "";
+        seatingGrid.style.gridTemplateColumns = `repeat(${room.columns_count}, minmax(90px, 1fr))`;
+
+        const totalSeats = room.rows_count * room.columns_count;
+
+        for (let i = 0; i < totalSeats; i++) {
+            const row = Math.floor(i / room.columns_count) + 1;
+            const column = (i % room.columns_count) + 1;
+
+            const allocation = allocations.find(item =>
+                Number(item.row_number) === row &&
+                Number(item.column_number) === column
+            );
+
+            const seat = document.createElement("div");
+            seat.className = "seat";
+
+            if (allocation) {
+                seat.innerHTML = `
+                    <div class="seat-number">Seat ${row}-${column}</div>
+                    <div class="seat-name">${allocation.name}</div>
+                    <div class="seat-usn">${allocation.usn}</div>
+                `;
+            } else {
+                seat.innerHTML = `
+                    <div class="seat-number">Seat ${row}-${column}</div>
+                    <div class="empty-seat">EMPTY</div>
+                `;
+            }
+
+            seatingGrid.appendChild(seat);
+        }
+
+        seatingCard.style.display = "block";
+    } catch (error) {
+        console.error(error);
+        message.style.color = "red";
+        message.textContent = "Failed to load seating arrangement.";
+    }
+}
+function printSeating() {
+    window.print();
+}
+
+function downloadSeating() {
+
+    const seatingContent =
+        document.getElementById("seatingCard").innerHTML;
+
+    const roomTitle =
+        document.getElementById("roomTitle").textContent;
+
+    const printWindow = window.open("", "_blank");
+
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+
+            <title>${roomTitle} - Seating Arrangement</title>
+
+            <style>
+
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 30px;
+                    color: #222;
+                }
+
+                h1 {
+                    text-align: center;
+                    margin-bottom: 10px;
+                }
+
+                .summary {
+                    text-align: center;
+                    margin-bottom: 20px;
+                }
+
+                .board {
+                    width: 70%;
+                    margin: 0 auto 20px;
+                    background: #333;
+                    color: white;
+                    text-align: center;
+                    padding: 10px;
+                    font-weight: bold;
+                }
+
+                .seating-grid {
+                    display: grid;
+                    grid-template-columns: repeat(6, 1fr);
+                    gap: 10px;
+                }
+
+                .seat {
+                    border: 1px solid #999;
+                    padding: 12px 5px;
+                    text-align: center;
+                    min-height: 65px;
+                }
+
+                .seat-number {
+                    font-size: 11px;
+                    color: #666;
+                }
+
+                .seat-name {
+                    font-weight: bold;
+                    margin-top: 6px;
+                }
+
+                .seat-usn {
+                    font-size: 11px;
+                    margin-top: 4px;
+                }
+
+                .empty-seat {
+                    color: #888;
+                    margin-top: 10px;
+                    font-weight: bold;
+                }
+
+                .action-buttons {
+                    display: none;
+                }
+
+            </style>
+
+        </head>
+
+        <body>
+
+            <h1>${roomTitle}</h1>
+
+            ${seatingContent}
+
+        <\/body>
+        <\/html>
+    `);
+
+    printWindow.document.close();
+
+    printWindow.focus();
+
+    setTimeout(() => {
+
+        printWindow.print();
+
+    }, 500);
+}
+const urlParams = new URLSearchParams(window.location.search);
+
+const examId = urlParams.get("exam_id");
+const roomId = urlParams.get("room_id");
+
+if (examId && roomId) {
+    loadSeating(examId, roomId);
+} else {
+    loadExams();
+    loadRooms();
+}
+</script>
+
+</body>
+</html>

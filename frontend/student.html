@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Portal - Smart Seat Allotment</title>
+
+    <link rel="stylesheet"
+          href="css/style.css">
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        .student-header {
+            background: #1e5aa8;
+            color: white;
+            padding: 25px 40px;
+            text-align: center;
+        }
+
+        .student-header h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        .student-header p {
+            margin-top: 8px;
+            font-size: 16px;
+        }
+
+        .student-container {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .welcome-card {
+            background: white;
+            border-radius: 18px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .welcome-card h2 {
+            color: #1e5aa8;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-card p {
+            color: #555;
+            font-size: 17px;
+        }
+
+        .student-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 35px;
+        }
+
+        .student-option {
+            background: white;
+            padding: 35px 25px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .student-option:hover {
+            transform: translateY(-5px);
+        }
+
+        .student-option .icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .student-option h3 {
+            color: #1e5aa8;
+            margin-bottom: 10px;
+        }
+
+        .student-option p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .student-btn {
+            display: inline-block;
+            background: #1e5aa8;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .student-btn:hover {
+            background: #16457f;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #777;
+        }
+
+        @media (max-width: 700px) {
+
+            .student-container {
+                margin: 25px auto;
+            }
+
+            .student-options {
+                grid-template-columns: 1fr;
+            }
+
+            .student-header h1 {
+                font-size: 25px;
+            }
+
+            .welcome-card {
+                padding: 25px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="student-header">
+
+        <h1>
+            🎓 Smart Seat Allotment
+        </h1>
+
+        <p>
+            Student Examination Portal
+        </p>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="student-container">
+
+        <div class="welcome-card">
+
+            <h2>
+                Welcome, Student!
+            </h2>
+
+            <p>
+                Find your examination seat and
+                exam information quickly and easily.
+            </p>
+            <a href="student-login.html" class="student-btn">
+    🔐 Student Login
+</a>
+
+        </div>
+
+
+        <!-- OPTIONS -->
+
+        
+        <!-- FOOTER -->
+
+        <div class="footer">
+
+            <p>
+                Smart Seat Allotment System
+            </p>
+
+            <p>
+                Examination Management Portal
+            </p>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

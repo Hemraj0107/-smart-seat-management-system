@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Login - Smart Seat Allotment</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+        }
+
+        .login-header {
+            background: #1e5aa8;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .login-header h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .login-header p {
+            margin-top: 8px;
+        }
+
+        .login-container {
+            max-width: 450px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .login-card h2 {
+            text-align: center;
+            color: #1e5aa8;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #444;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1e5aa8;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #1e5aa8;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        .login-btn:hover {
+            background: #16457f;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #1e5aa8;
+            text-decoration: none;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header class="login-header">
+
+    <h1>🎓 Smart Seat Allotment</h1>
+
+    <p>Student Examination Portal</p>
+
+</header>
+
+
+<main class="login-container">
+
+    <div class="login-card">
+
+        <h2>Student Login</h2>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+
+                <label for="usn">
+                    USN
+                </label>
+
+                <input
+                    type="text"
+                    id="usn"
+                    placeholder="Enter your USN"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="password">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="login-btn">
+                Login
+            </button>
+
+        </form>
+
+
+        <div id="message"></div>
+
+
+        <a
+            href="student.html"
+            class="back-link">
+            ← Back to Student Portal
+        </a>
+
+    </div>
+
+</main>
+
+
+<script>
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const usn = document.getElementById("usn").value.trim();
+    const password = document.getElementById("password").value;
+
+    const message = document.getElementById("message");
+
+    try {
+
+        const response = await fetch(
+            "/api/student-auth/login",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    usn: usn,
+                    password: password
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            message.textContent =
+                data.error || "Login failed";
+
+            message.style.color = "red";
+
+            return;
+        }
+
+        // Store logged-in student
+        localStorage.setItem(
+            "student",
+            JSON.stringify(data.student)
+        );
+
+        message.textContent =
+            "Login successful!";
+
+        message.style.color = "green";
+
+        // Go to student dashboard
+        setTimeout(() => {
+
+            window.location.href =
+                "student-dashboard.html";
+
+        }, 500);
+
+    } catch (error) {
+
+        console.error(error);
+
+        message.textContent =
+            "Unable to connect to the server.";
+
+        message.style.color = "red";
+    }
+
+});
+
+</script>
+
+</body>
+
+</html>

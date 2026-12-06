@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Invigilator Management</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <h2>Smart Seating</h2>
+
+        <button onclick="window.location.href='dashboard.html'">
+            Dashboard
+        </button>
+    </header>
+
+    <main class="page">
+
+        <h1>Invigilator Management</h1>
+
+        <!-- ADD INVIGILATOR -->
+
+        <section class="card">
+
+            <h2>Add New Invigilator</h2>
+
+            <form id="invigilatorForm">
+
+                <div class="form-grid">
+
+                    <div>
+                        <label>Name</label>
+
+                        <input
+                            type="text"
+                            id="name"
+                            placeholder="Example: Rahul Kumar"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label>Employee ID</label>
+
+                        <input
+                            type="text"
+                            id="employee_id"
+                            placeholder="Example: INV001"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label>Username</label>
+
+                        <input
+                            type="text"
+                            id="username"
+                            placeholder="Enter username"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label>Password</label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Enter password"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    Add Invigilator
+                </button>
+
+            </form>
+
+            <p id="message"></p>
+
+        </section>
+
+
+        <!-- EXISTING INVIGILATORS -->
+
+        <section class="card">
+
+            <h2>Existing Invigilators</h2>
+
+            <button
+                class="primary-btn"
+                onclick="loadInvigilators()">
+                Refresh
+            </button>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Employee ID</th>
+                            <th>Username</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="invigilatorTable">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="js/invigilators.js"></script>
+
+</body>
+
+</html>

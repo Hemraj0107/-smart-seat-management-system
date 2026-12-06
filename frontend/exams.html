@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Seating - Exam Management</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+        }
+
+        .navbar {
+            height: 65px;
+
+            background: #1f3c88;
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 30px;
+        }
+
+        .navbar h2 {
+            font-size: 22px;
+        }
+
+        .back-btn {
+            background: white;
+            color: #1f3c88;
+
+            border: none;
+
+            padding: 9px 16px;
+
+            border-radius: 5px;
+
+            cursor: pointer;
+
+            font-weight: bold;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .form-box {
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 10px;
+
+            box-shadow:
+                0 3px 10px
+                rgba(0, 0, 0, 0.1);
+
+            margin-bottom: 30px;
+        }
+
+        .form-box h2 {
+            margin-bottom: 20px;
+            color: #1f3c88;
+        }
+
+        .form-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, 1fr);
+
+            gap: 20px;
+        }
+
+        .form-group label {
+            display: block;
+
+            margin-bottom: 7px;
+
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+
+            padding: 11px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 5px;
+
+            font-size: 15px;
+        }
+
+        .add-btn {
+            margin-top: 20px;
+
+            padding: 11px 25px;
+
+            border: none;
+
+            border-radius: 5px;
+
+            background: #1f3c88;
+
+            color: white;
+
+            font-size: 15px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .add-btn:hover {
+            background: #162d68;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .table-box {
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 10px;
+
+            box-shadow:
+                0 3px 10px
+                rgba(0, 0, 0, 0.1);
+
+            overflow-x: auto;
+        }
+
+        .table-box h2 {
+            color: #1f3c88;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px;
+
+            border-bottom: 1px solid #ddd;
+
+            text-align: left;
+        }
+
+        th {
+            background: #f0f3f8;
+            color: #333;
+        }
+
+        .delete-btn {
+            background: #d9534f;
+
+            color: white;
+
+            border: none;
+
+            padding: 7px 12px;
+
+            border-radius: 4px;
+
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background: #b52b27;
+        }
+
+        @media (max-width: 700px) {
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- Navigation -->
+
+    <div class="navbar">
+
+        <h2>Smart Seating</h2>
+
+        <button
+            class="back-btn"
+            onclick="goBack()">
+
+            Dashboard
+
+        </button>
+
+    </div>
+
+
+    <div class="container">
+
+        <h1>Exam Management</h1>
+
+
+        <!-- Add Exam -->
+
+        <div class="form-box">
+
+            <h2>Add New Exam</h2>
+
+
+            <form id="examForm">
+
+                <div class="form-grid">
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Subject Code
+                        </label>
+
+                        <input
+                            type="text"
+                            id="subject_code"
+                            placeholder="Example: BCS502"
+                            required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Subject Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="subject_name"
+                            placeholder="Example: Database Management"
+                            required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Exam Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="exam_date"
+                            required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Exam Time
+                        </label>
+
+                        <input
+                            type="time"
+                            id="exam_time"
+                            required>
+
+                    </div>
+
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="add-btn">
+
+                    Add Exam
+
+                </button>
+
+
+                <p id="message"></p>
+
+            </form>
+
+        </div>
+
+
+        <!-- Existing Exams -->
+
+        <div class="table-box">
+
+            <h2>Existing Exams</h2>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Subject Code</th>
+
+                        <th>Subject Name</th>
+
+                        <th>Date</th>
+
+                        <th>Time</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="examTableBody">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+    </div>
+
+
+<script>
+
+const API_URL =
+    "/api/exams";
+
+
+// Load exams
+
+async function loadExams() {
+
+    try {
+
+        const response =
+            await fetch(API_URL);
+
+        const exams =
+            await response.json();
+
+        const tableBody =
+            document.getElementById(
+                "examTableBody"
+            );
+
+        tableBody.innerHTML = "";
+
+
+        exams.forEach(exam => {
+
+            const row =
+                document.createElement("tr");
+
+
+            row.innerHTML = `
+
+                <td>${exam.id}</td>
+
+                <td>${exam.subject_code}</td>
+
+                <td>${exam.subject_name}</td>
+
+                <td>${formatDate(exam.exam_date)}</td>
+
+                <td>${exam.exam_time}</td>
+
+                <td>
+
+                    <button
+                        class="delete-btn"
+                        onclick="deleteExam(${exam.id})">
+
+                        Delete
+
+                    </button>
+
+                </td>
+
+            `;
+
+
+            tableBody.appendChild(row);
+
+        });
+
+
+    } catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+// Add exam
+
+document.getElementById(
+    "examForm"
+).addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+
+        const subject_code =
+            document.getElementById(
+                "subject_code"
+            ).value;
+
+        const subject_name =
+            document.getElementById(
+                "subject_name"
+            ).value;
+
+        const exam_date =
+            document.getElementById(
+                "exam_date"
+            ).value;
+
+        const exam_time =
+            document.getElementById(
+                "exam_time"
+            ).value;
+
+
+        try {
+
+            const response =
+                await fetch(
+                    API_URL,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            subject_code,
+                            subject_name,
+                            exam_date,
+                            exam_time
+                        })
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            const message =
+                document.getElementById(
+                    "message"
+                );
+
+
+            if (response.ok) {
+
+                message.style.color =
+                    "green";
+
+                message.textContent =
+                    "Exam added successfully!";
+
+
+                document.getElementById(
+                    "examForm"
+                ).reset();
+
+
+                loadExams();
+
+            } else {
+
+                message.style.color =
+                    "red";
+
+                message.textContent =
+                    data.error ||
+                    "Failed to add exam";
+
+            }
+
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+);
+
+
+// Delete exam
+
+async function deleteExam(id) {
+
+    const confirmDelete =
+        confirm(
+            "Are you sure you want to delete this exam?"
+        );
+
+
+    if (!confirmDelete) {
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_URL}/${id}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (response.ok) {
+
+            alert(
+                "Exam deleted successfully!"
+            );
+
+            loadExams();
+
+        } else {
+
+            alert(
+                data.error ||
+                "Failed to delete exam"
+            );
+
+        }
+
+
+    } catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+// Format date
+
+function formatDate(dateString) {
+
+    const date =
+        new Date(dateString);
+
+    return date.toLocaleDateString(
+        "en-IN"
+    );
+
+}
+
+
+// Back to dashboard
+
+function goBack() {
+
+    window.location.href =
+        "dashboard.html";
+
+}
+
+
+// Load exams when page opens
+
+loadExams();
+
+</script>
+
+
+</body>
+
+</html>

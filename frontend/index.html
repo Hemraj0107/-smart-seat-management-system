@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Seat Allotment</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #222;
+        }
+
+        .header {
+            background: #173f7a;
+            color: white;
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 34px;
+        }
+
+        .header p {
+            margin-top: 10px;
+            font-size: 17px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .welcome h2 {
+            color: #173f7a;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .login-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .login-card {
+            background: white;
+            padding: 35px 25px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .login-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+        .icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .login-card h3 {
+            color: #173f7a;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .login-card p {
+            color: #666;
+            min-height: 55px;
+            line-height: 1.5;
+        }
+
+        .login-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 28px;
+            background: #173f7a;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .login-btn:hover {
+            background: #0f2f5c;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #777;
+        }
+
+        @media (max-width: 800px) {
+
+            .login-options {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 27px;
+            }
+
+            .container {
+                margin: 25px auto;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header class="header">
+
+        <h1>🎓 Smart Seat Allotment</h1>
+
+        <p>
+            College Examination Management System
+        </p>
+
+    </header>
+
+
+    <main class="container">
+
+        <div class="welcome">
+
+            <h2>
+                Welcome to the Examination Portal
+            </h2>
+
+            <p>
+                Please select your role to continue.
+            </p>
+
+        </div>
+
+
+        <div class="login-options">
+
+
+            <!-- ADMIN -->
+
+            <div class="login-card">
+
+                <div class="icon">
+                    👨‍💼
+                </div>
+
+                <h3>
+                    Admin
+                </h3>
+
+                <p>
+                    Manage students, rooms, exams,
+                    seating arrangements and invigilator duties.
+                </p>
+
+                <a
+                    href="admin-login.html"
+                    class="login-btn">
+                    Admin Login
+                </a>
+
+            </div>
+
+
+            <!-- INVIGILATOR -->
+
+            <div class="login-card">
+
+                <div class="icon">
+                    👨‍🏫
+                </div>
+
+                <h3>
+                    Invigilator
+                </h3>
+
+                <p>
+                    View assigned examination duties
+                    and seating arrangements.
+                </p>
+
+                <a
+                    href="invigilator-login.html"
+                    class="login-btn">
+                    Invigilator Login
+                </a>
+
+            </div>
+
+
+            <!-- STUDENT -->
+
+            <div class="login-card">
+
+                <div class="icon">
+                    🎓
+                </div>
+
+                <h3>
+                    Student
+                </h3>
+
+                <p>
+                    View examination schedule,
+                    seat allocation and examination details.
+                </p>
+
+                <a
+                    href="student-login.html"
+                    class="login-btn">
+                    Student Login
+                </a>
+
+            </div>
+
+
+        </div>
+
+
+        <div class="footer">
+
+            <p>
+                Smart Seat Allotment System
+            </p>
+
+            <p>
+                Examination Management Portal
+            </p>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

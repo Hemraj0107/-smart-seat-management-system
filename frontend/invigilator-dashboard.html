@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Invigilator Dashboard - Smart Seating</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+        }
+
+        .topbar {
+            background: #173f7a;
+            color: white;
+
+            padding: 20px 35px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .duty-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    display: inline-block;
+}
+
+.status-upcoming {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-ongoing {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.status-completed {
+    background: #eeeeee;
+    color: #616161;
+}
+        .topbar h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .logout-btn {
+            background: white;
+            color: #173f7a;
+
+            border: none;
+            padding: 10px 20px;
+
+            border-radius: 8px;
+
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            color: #173f7a;
+            margin-bottom: 5px;
+        }
+
+        .welcome p {
+            color: #64748b;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+
+            border-radius: 15px;
+
+            box-shadow:
+                0 8px 25px rgba(0, 0, 0, 0.08);
+
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            color: #173f7a;
+            margin-top: 0;
+        }
+
+        .details {
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+
+            gap: 18px;
+        }
+
+        .detail-box {
+            background: #f8fafc;
+
+            padding: 18px;
+
+            border-radius: 10px;
+
+            border-left: 4px solid #173f7a;
+        }
+
+
+        .detail-box span {
+            display: block;
+
+            color: #64748b;
+
+            font-size: 14px;
+
+            margin-bottom: 6px;
+        }
+
+        .detail-box strong {
+            color: #1e293b;
+
+            font-size: 17px;
+        }
+
+        .no-duty {
+            text-align: center;
+
+            padding: 40px;
+
+            color: #64748b;
+        }
+
+        .seating-btn {
+            display: inline-block;
+
+            margin-top: 20px;
+
+            background: #173f7a;
+
+            color: white;
+
+            padding: 12px 20px;
+
+            border-radius: 8px;
+
+            text-decoration: none;
+
+            font-weight: bold;
+        }
+
+        .seating-btn:hover {
+            background: #0f315f;
+        }
+
+        #message {
+            text-align: center;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <div class="topbar">
+
+        <h1>Smart Seating</h1>
+
+        <button
+            class="logout-btn"
+            onclick="logout()">
+
+            Logout
+
+        </button>
+
+    </div>
+
+
+    <div class="container">
+
+        <div class="welcome">
+
+            <h2 id="welcomeText">
+                Welcome, Invigilator
+            </h2>
+
+            <p>
+                Here are your examination duty details.
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>My Exam Duty</h2>
+
+            <div id="dutyContainer">
+
+                <div class="no-duty">
+                    Loading duty details...
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div id="message"></div>
+
+    </div>
+
+
+<script>
+
+    const invigilator =
+        JSON.parse(
+            localStorage.getItem("invigilator")
+        );
+
+
+    // Check login
+    if (!invigilator) {
+
+        window.location.href =
+            "invigilator-login.html";
+
+    }
+
+
+    if (invigilator) {
+
+        document.getElementById(
+            "welcomeText"
+        ).textContent =
+            "Welcome, " + invigilator.name;
+
+    }
+
+
+    async function loadDuty() {
+
+        const container =
+            document.getElementById(
+                "dutyContainer"
+            );
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/duties"
+                );
+
+
+            const duties =
+                await response.json();
+
+
+            // Find duty assigned to this invigilator
+            const myDuties =
+                duties.filter(
+                    duty =>
+                        String(duty.employee_id)
+                        ===
+                        String(invigilator.employee_id)
+                );
+
+
+            if (myDuties.length === 0) {
+
+                container.innerHTML = `
+                    <div class="no-duty">
+                        <h3>No Exam Duty Assigned</h3>
+
+                        <p>
+                            You currently have no
+                            examination duty assigned.
+                        </p>
+                    </div>
+                `;
+
+                return;
+            }
+
+
+            container.innerHTML = "";
+
+
+            myDuties.forEach(duty => {
+                const now = new Date();
+
+const examDateTime = new Date(
+    `${duty.exam_date}T${duty.exam_time}`
+);
+
+let status = "Upcoming";
+
+if (now >= examDateTime) {
+    const examEnd = new Date(examDateTime.getTime() + 3 * 60 * 60 * 1000);
+
+    if (now <= examEnd) {
+        status = "Ongoing";
+    } else {
+        status = "Completed";
+    }
+}
+
+                const dutyCard =
+                    document.createElement("div");
+
+                dutyCard.className =
+                    "details";
+
+
+                dutyCard.innerHTML = `
+
+                    <div class="detail-box">
+
+                        <span>Employee ID</span>
+
+                        <strong>
+                            ${duty.employee_id}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <span>Examination</span>
+
+                        <strong>
+                            ${duty.subject_code}
+                            -
+                            ${duty.subject_name}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <span>Exam Date</span>
+
+                        <strong>
+                            ${formatDate(duty.exam_date)}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <span>Exam Time</span>
+
+                        <strong>
+                            ${duty.exam_time}
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <span>Exam Room</span>
+
+                        <strong>
+                            ${duty.room_number}
+                        </strong>
+
+                    </div>
+                    <div class="detail-box">
+    <span>Students Allocated</span>
+    <strong>${duty.student_count}</strong>
+</div>
+
+
+                   <div class="detail-box">
+    <span>Duty Status</span>
+    <strong class="duty-status status-${status.toLowerCase()}">
+        ${status}
+    </strong>
+</div>
+
+                `;
+
+
+              dutyCard.innerHTML += `
+    <div style="grid-column: 1 / -1; text-align: center;">
+
+        <a
+            href="invigilator-seating.html?exam_id=${duty.exam_id}&room_id=${duty.room_id}"
+            class="seating-btn">
+
+            View Seating Arrangement
+
+        </a>
+
+    </div>
+`;
+
+container.appendChild(
+    dutyCard
+);  
+                
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            container.innerHTML = `
+                <div class="no-duty">
+
+                    Unable to load duty details.
+
+                </div>
+            `;
+
+        }
+
+    }
+
+
+    function formatDate(dateString) {
+
+        if (!dateString)
+            return "";
+
+        const parts =
+            String(dateString)
+                .split("T")[0]
+                .split("-");
+
+
+        if (parts.length === 3) {
+
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+
+        }
+
+
+        return dateString;
+
+    }
+
+
+    function logout() {
+
+        localStorage.removeItem(
+            "invigilator"
+        );
+
+        window.location.href =
+            "invigilator-login.html";
+
+    }
+
+
+    loadDuty();
+
+</script>
+
+</body>
+
+</html>
